@@ -1,9 +1,9 @@
-const { admin, getDb } = require('../firebase/admin');
+const { getCollection } = require('../db/mongo');
 
 async function ensureUserProfile(decodedToken) {
-  const db = getDb();
-  const userRef = db.collection('users').doc(decodedToken.uid);
-  const snapshot = await userRef.get();
+  const users = getCollection('users');
+  const uid = decodedToken.uid;
+  const now = new Date();
 
   const defaultProfile = {
     name: decodedToken.name || decodedToken.email?.split('@')[0] || 'FitMon User',
@@ -16,29 +16,32 @@ async function ensureUserProfile(decodedToken) {
     },
   };
 
-  if (!snapshot.exists) {
-    await userRef.set({
-      ...defaultProfile,
-      photoURL: decodedToken.picture || '',
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-  } else {
-    await userRef.set(
-      {
-        name: decodedToken.name || snapshot.data().name || defaultProfile.name,
-        email: decodedToken.email || snapshot.data().email || defaultProfile.email,
-        photoURL: decodedToken.picture || snapshot.data().photoURL || '',
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  }
+  const existing = await users.findOne({ uid });
 
-  const refreshed = await userRef.get();
+  await users.updateOne(
+    { uid },
+    {
+      $setOnInsert: {
+        uid,
+        createdAt: now,
+        role: defaultProfile.role,
+        goals: defaultProfile.goals,
+        preferences: defaultProfile.preferences,
+      },
+      $set: {
+        name: decodedToken.name || existing?.name || defaultProfile.name,
+        email: decodedToken.email || existing?.email || defaultProfile.email,
+        photoURL: decodedToken.picture || existing?.photoURL || '',
+        updatedAt: now,
+      },
+    },
+    { upsert: true },
+  );
+
+  const refreshed = await users.findOne({ uid }, { projection: { _id: 0 } });
   return {
-    uid: decodedToken.uid,
-    ...refreshed.data(),
+    uid,
+    ...(refreshed || {}),
   };
 }
 

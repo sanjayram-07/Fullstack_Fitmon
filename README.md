@@ -4,7 +4,7 @@ FitMon is a real-time fitness monitoring system that tracks bicep curls using Co
 
 ## Project Structure
 
-- **/backend**: Node.js + Socket.IO server (SaaS layer, data fusion, Firestore & Gemini integration).
+- **/backend**: Node.js + Socket.IO server (SaaS layer, data fusion, MongoDB & Gemini integration).
 - **/frontend**: React + Vite + Tailwind v4 (Real-time dashboard and web-based tracking).
 - **/cv**: Python 3.10 module (Autonomous CV engine for dedicated camera/IoT setups).
 
@@ -18,7 +18,7 @@ Ensure you have **Node.js 18+** and **Python 3.10+** installed.
 ```bash
 cd backend
 npm install
-# Optional: Add your .env and serviceAccountKey.json for Firebase/Gemini
+# Configure `.env` (Firebase Admin + MongoDB + Gemini)
 npm run dev
 ```
 *Server runs on: http://localhost:3001*

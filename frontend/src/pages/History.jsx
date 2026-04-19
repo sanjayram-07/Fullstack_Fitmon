@@ -1,40 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getFirestore, collection, query, where, getDocs } from 'firebase/firestore';
-import { firebaseApp } from '../firebase/config';
 import useAuthStore from '../store/useAuthStore';
+import { authorizedRequest } from '../services/apiClient';
 import { buildReportPdf, getReportPdfFileName } from '../utils/reportPdf';
 import '../index.css';
 
-const db = firebaseApp ? getFirestore(firebaseApp) : null;
-
 export default function History() {
   const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('All');
 
   useEffect(() => {
     async function fetchSessions() {
-      if (!db || (!user?.uid && !user?.email)) {
+      if (!token || (!user?.uid && !user?.email)) {
         setLoading(false);
         return;
       }
       try {
-        const sessionsRef = collection(db, 'sessions');
-        const queries = [];
-        if (user?.uid) queries.push(getDocs(query(sessionsRef, where('uid', '==', user.uid))));
-        if (user?.email) queries.push(getDocs(query(sessionsRef, where('email', '==', user.email))));
-
-        const snapshots = await Promise.all(queries);
-        const sessionMap = new Map();
-        snapshots.forEach((snap) => {
-          snap.forEach((docSnap) => {
-            sessionMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
-          });
-        });
-
-        const data = Array.from(sessionMap.values());
+        const response = await authorizedRequest('/api/sessions', token);
+        const data = Array.isArray(response?.sessions) ? response.sessions : [];
         data.sort((a, b) => getSessionTimestamp(b) - getSessionTimestamp(a));
         setSessions(data);
       } catch (e) {
@@ -44,7 +30,7 @@ export default function History() {
       }
     }
     fetchSessions();
-  }, [user]);
+  }, [token, user]);
 
   const getRiskLevel = (score) => {
     if (score < 25) return 'Low Risk';

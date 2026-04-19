@@ -1,12 +1,26 @@
 const admin = require('firebase-admin');
 const path = require('path');
+const fs = require('fs');
 
 let app;
 
 function getServiceAccount() {
   if (process.env.FIREBASE_SERVICE_ACCOUNT_PATH) {
     const resolvedPath = path.resolve(process.env.FIREBASE_SERVICE_ACCOUNT_PATH);
-    return require(resolvedPath);
+    if (!fs.existsSync(resolvedPath)) {
+      throw new Error(
+        `Firebase service account file not found at "${resolvedPath}". ` +
+          `Set FIREBASE_SERVICE_ACCOUNT_PATH to a valid JSON key file path, or set FIREBASE_PROJECT_ID/FIREBASE_CLIENT_EMAIL/FIREBASE_PRIVATE_KEY instead.`,
+      );
+    }
+
+    try {
+      return require(resolvedPath);
+    } catch (err) {
+      throw new Error(
+        `Failed to load Firebase service account JSON from "${resolvedPath}": ${err?.message || err}`,
+      );
+    }
   }
 
   if (

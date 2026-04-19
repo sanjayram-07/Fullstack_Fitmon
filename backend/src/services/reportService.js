@@ -1,16 +1,20 @@
-const { admin, getDb } = require('../firebase/admin');
 const { generateSessionInsights } = require('./geminiService');
+const { getCollection } = require('../db/mongo');
 
 async function saveSessionSummary(summary) {
-  const db = getDb();
-  const sessionRef = db.collection('sessions').doc(summary.sessionId);
+  const sessions = getCollection('sessions');
+  const now = new Date();
 
-  await sessionRef.set({
-    ...summary,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
+  await sessions.updateOne(
+    { sessionId: summary.sessionId },
+    {
+      $setOnInsert: { createdAt: now },
+      $set: { ...summary, updatedAt: now },
+    },
+    { upsert: true },
+  );
 
-  return sessionRef.id;
+  return summary.sessionId;
 }
 
 async function buildSessionReport(summary) {
@@ -18,13 +22,11 @@ async function buildSessionReport(summary) {
   const insights = await generateSessionInsights(summary);
 
   if (firestoreId) {
-    const db = getDb();
-    await db.collection('sessions').doc(firestoreId).set(
-      {
-        insights,
-        insightsUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
+    const sessions = getCollection('sessions');
+    const now = new Date();
+    await sessions.updateOne(
+      { sessionId: firestoreId },
+      { $set: { insights, insightsUpdatedAt: now, updatedAt: now } },
     );
   }
 

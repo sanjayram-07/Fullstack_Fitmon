@@ -94,7 +94,7 @@ export default function Dashboard() {
                   Last session complete — your report is ready.
                 </p>
               </div>
-              <Link to="/report/latest" className="btn-secondary" style={{ padding: '8px 20px', fontSize: '0.85rem' }}>
+              <Link to="/report/latest" state={{ report: lastCompletedReport }} className="btn-secondary" style={{ padding: '8px 20px', fontSize: '0.85rem' }}>
                 View Report →
               </Link>
             </div>

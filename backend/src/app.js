@@ -5,6 +5,7 @@ const { verifyToken } = require('./auth/verifyToken');
 const { createAuthenticatedSession } = require('./controllers/authController');
 const { submitContact } = require('./controllers/contactController');
 const { receiveSensorReading } = require('./controllers/iotController');
+const { listMySessions, getMyLatestSession, getMySessionById } = require('./controllers/sessionController');
 const { clientOrigins } = require('./utils/env');
 
 function createApp() {
@@ -28,6 +29,9 @@ function createApp() {
 
   app.post('/api/auth/session', verifyToken, createAuthenticatedSession);
   app.get('/api/auth/me', verifyToken, createAuthenticatedSession);
+  app.get('/api/sessions/latest', verifyToken, getMyLatestSession);
+  app.get('/api/sessions/:id', verifyToken, getMySessionById);
+  app.get('/api/sessions', verifyToken, listMySessions);
   app.post('/api/iot/reading', receiveSensorReading);
   app.post('/api/contact', submitContact);
 

@@ -1,4 +1,4 @@
-const { admin, getDb } = require('../firebase/admin');
+const { getCollection } = require('../db/mongo');
 
 function isValidEmail(email) {
   return typeof email === 'string' && /\S+@\S+\.\S+/.test(email);
@@ -25,17 +25,18 @@ async function submitContact(req, res) {
       email: String(email).trim().toLowerCase(),
       organization: organization ? String(organization).trim() : null,
       message: String(message).trim(),
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: new Date(),
       source: 'landing',
       userAgent: req.get('user-agent') || null,
       ip: req.ip || null,
     };
 
-    const docRef = await getDb().collection('contactMessages').add(payload);
+    const contactMessages = getCollection('contactMessages');
+    const result = await contactMessages.insertOne(payload);
 
     return res.status(201).json({
       ok: true,
-      id: docRef.id,
+      id: String(result.insertedId),
     });
   } catch (error) {
     return res.status(500).json({

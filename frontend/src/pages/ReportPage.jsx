@@ -1,6 +1,9 @@
-import { createElement, useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { createElement, useEffect, useState } from 'react';
+import { useLocation, Link, useParams } from 'react-router-dom';
 import { buildReportPdf, getReportPdfFileName } from '../utils/reportPdf';
+import useAuthStore from '../store/useAuthStore';
+import useSessionStore from '../stores/useSessionStore';
+import { authorizedRequest } from '../services/apiClient';
 import {
   ArrowDownToLine,
   Trophy,
@@ -12,17 +15,77 @@ const CHART_HEIGHT = 250;
 
 export default function ReportPage() {
   const location = useLocation();
-  const report = location.state?.report;
+  const { id } = useParams();
+  const token = useAuthStore((state) => state.token);
+  const lastCompletedReport = useSessionStore((state) => state.lastCompletedReport);
+  const stateReport = location.state?.report;
+
+  const [report, setReport] = useState(() => (
+    stateReport || (id === 'latest' ? lastCompletedReport : null)
+  ));
+  const [isLoadingReport, setIsLoadingReport] = useState(false);
+  const [reportLoadError, setReportLoadError] = useState('');
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState('');
+
+  useEffect(() => {
+    if (stateReport) {
+      setReport(stateReport);
+      return;
+    }
+
+    if (id === 'latest' && lastCompletedReport) {
+      setReport(lastCompletedReport);
+      return;
+    }
+
+    if (!token || !id) {
+      return;
+    }
+
+    let cancelled = false;
+    async function loadReport() {
+      setIsLoadingReport(true);
+      setReportLoadError('');
+
+      try {
+        const endpoint = id === 'latest'
+          ? '/api/sessions/latest'
+          : `/api/sessions/${encodeURIComponent(id)}`;
+        const response = await authorizedRequest(endpoint, token);
+        const session = response?.session || null;
+
+        if (!cancelled) {
+          setReport(session);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setReportLoadError(error?.message || 'Failed to load report');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingReport(false);
+        }
+      }
+    }
+
+    loadReport();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, lastCompletedReport, stateReport, token]);
 
   if (!report) {
     return (
       <div className="page report-page report-empty">
         <div className="card report-empty-card">
           <Trophy className="icon-2xl report-empty-icon" />
-          <h2 className="report-title">No Report Found</h2>
-          <p className="text-secondary">Complete a session to generate your workout report.</p>
+          <h2 className="report-title">{isLoadingReport ? 'Loading Report...' : 'No Report Found'}</h2>
+          <p className="text-secondary">
+            {isLoadingReport
+              ? 'Fetching your latest session report.'
+              : (reportLoadError || 'Complete a session to generate your workout report.')}
+          </p>
           <Link to="/session" className="btn-primary button-inline">
             Start a Session
           </Link>
