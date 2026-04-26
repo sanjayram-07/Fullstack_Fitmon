@@ -9,7 +9,7 @@ const { initializeFirebaseAdmin } = require('./firebase/admin');
 const { initializeGemini } = require('./services/geminiService');
 const { registerSocketHandlers } = require('./socket/registerSocketHandlers');
 const { createApp } = require('./app');
-const { clientOrigins, port } = require('./utils/env');
+const { corsOrigin, port } = require('./utils/env');
 
 async function main() {
   initializeFirebaseAdmin();
@@ -20,7 +20,7 @@ async function main() {
   const server = http.createServer(app);
   const io = new Server(server, {
     cors: {
-      origin: clientOrigins,
+      origin: corsOrigin,
       credentials: true,
     },
     maxHttpBufferSize: 1e6,

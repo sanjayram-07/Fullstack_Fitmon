@@ -1,8 +1,19 @@
 const { getAuth } = require('../firebase/admin');
 
+const DUMMY_TOKEN = 'dummy-token';
+const DUMMY_USER = Object.freeze({
+  uid: 'dummy-user',
+  email: 'test@gmail.com',
+  name: 'Test User',
+});
+
 async function decodeBearerToken(token) {
   if (!token) {
     throw new Error('Missing Firebase ID token');
+  }
+
+  if (token === DUMMY_TOKEN) {
+    return { ...DUMMY_USER };
   }
 
   return getAuth().verifyIdToken(token);

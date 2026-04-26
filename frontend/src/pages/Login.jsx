@@ -1,33 +1,38 @@
 import { useEffect, useState } from 'react';
-import { signInWithPopup } from 'firebase/auth';
 import { AlertTriangle } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { auth, googleProvider, hasFirebaseConfig } from '../firebase/config';
 import useAuthStore from '../store/useAuthStore';
+
+const DUMMY_EMAIL = 'test@gmail.com';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
   const storeError = useAuthStore((state) => state.error);
+  const signInDummy = useAuthStore((state) => state.signInDummy);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localError, setLocalError] = useState('');
+  const [email, setEmail] = useState(DUMMY_EMAIL);
 
   useEffect(() => {
     if (!user) return;
     navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
   }, [location.state, navigate, user]);
 
-  async function handleGoogleSignIn() {
-    if (!hasFirebaseConfig || !auth || !googleProvider) {
-      setLocalError('Sign-in is not available right now. Please try again later.');
-      return;
-    }
+  async function handleDummySignIn() {
     try {
       setLocalError('');
       setIsSubmitting(true);
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
+
+      const trimmed = email.trim();
+      if (trimmed.toLowerCase() !== DUMMY_EMAIL) {
+        setLocalError(`Use ${DUMMY_EMAIL} to sign in for now.`);
+        return;
+      }
+
+      signInDummy(DUMMY_EMAIL);
+    } catch {
       setLocalError('Sign-in failed. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -47,19 +52,36 @@ export default function Login() {
               Welcome to FitMon
             </h2>
             <p className="text-secondary" style={{ fontSize: '0.9rem' }}>
-              Continue with Google to sign in or create your account.
+              Use the demo account to sign in.
             </p>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label className="text-secondary" style={{ fontSize: '0.85rem' }} htmlFor="demo-email">
+                Email
+              </label>
+              <input
+                id="demo-email"
+                className="input-field"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder={DUMMY_EMAIL}
+                autoComplete="email"
+              />
+              <p className="text-secondary" style={{ fontSize: '0.8rem' }}>
+                Demo login: {DUMMY_EMAIL}
+              </p>
+            </div>
+
             <button
               type="button"
-              onClick={handleGoogleSignIn}
+              onClick={handleDummySignIn}
               disabled={isSubmitting}
               className="btn-primary button-block"
               style={{ padding: '14px 28px', fontSize: '0.95rem' }}
             >
-              {isSubmitting ? 'Connecting...' : 'Continue with Google'}
+              {isSubmitting ? 'Signing in...' : 'Sign In'}
             </button>
 
             {(localError || storeError) && (

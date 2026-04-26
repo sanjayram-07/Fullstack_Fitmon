@@ -81,6 +81,9 @@ export default function SessionPage() {
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                     Could not connect to the session. Please refresh and try again.
                   </p>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--muted)', marginTop: '6px' }}>
+                    {socketError}
+                  </p>
                 </div>
               </div>
             )}

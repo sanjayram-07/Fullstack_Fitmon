@@ -1,5 +1,4 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -13,9 +12,3 @@ const firebaseConfig = {
 export const hasFirebaseConfig = Object.values(firebaseConfig).every(Boolean);
 
 export const firebaseApp = hasFirebaseConfig ? initializeApp(firebaseConfig) : null;
-export const auth = firebaseApp ? getAuth(firebaseApp) : null;
-export const googleProvider = auth ? new GoogleAuthProvider() : null;
-
-if (googleProvider) {
-  googleProvider.setCustomParameters({ prompt: 'select_account' });
-}

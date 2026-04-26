@@ -6,14 +6,14 @@ const { createAuthenticatedSession } = require('./controllers/authController');
 const { submitContact } = require('./controllers/contactController');
 const { receiveSensorReading } = require('./controllers/iotController');
 const { listMySessions, getMyLatestSession, getMySessionById } = require('./controllers/sessionController');
-const { clientOrigins } = require('./utils/env');
+const { corsOrigin } = require('./utils/env');
 
 function createApp() {
   const app = express();
 
   app.use(
     cors({
-      origin: clientOrigins,
+      origin: corsOrigin,
       credentials: true,
     }),
   );

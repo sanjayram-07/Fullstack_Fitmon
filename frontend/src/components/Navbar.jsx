@@ -83,8 +83,7 @@
 // }
 
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { signOut } from 'firebase/auth';
-import { auth } from '../firebase/config';
+import useAuthStore from '../store/useAuthStore';
 
 /**
  * AppNavbar — shared navbar for all authenticated pages.
@@ -93,13 +92,15 @@ import { auth } from '../firebase/config';
 export default function Navbar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.signOut);
 
   if (pathname === '/' || pathname === '/login') {
     return null;
   }
 
-  const handleLogout = async () => {
-    await signOut(auth);
+  const handleLogout = () => {
+    logout();
     navigate('/');
   };
 
@@ -134,13 +135,16 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Logout */}
-        <button
-          onClick={handleLogout}
-          className="btn-secondary navbar-cta"
-        >
-          Logout
-        </button>
+        {/* Auth */}
+        {user ? (
+          <button onClick={handleLogout} className="btn-secondary navbar-cta">
+            Logout
+          </button>
+        ) : (
+          <Link to="/login" className="btn-primary navbar-cta">
+            Sign In
+          </Link>
+        )}
       </div>
     </nav>
   );

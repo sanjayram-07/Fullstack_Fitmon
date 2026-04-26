@@ -12,7 +12,7 @@ export default function ProtectedRoute({ roles }) {
       <div className="page center-content">
         <div className="card loading-card">
           <p className="card-title">Preparing your FitMon workspace...</p>
-          <p className="text-muted">Authenticating with Firebase and loading your role.</p>
+          <p className="text-muted">Loading your demo session and role.</p>
         </div>
       </div>
     );

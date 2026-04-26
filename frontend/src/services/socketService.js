@@ -17,7 +17,7 @@ class SocketService {
     if (!this.socket) {
       this.socket = io(SOCKET_URL, {
         autoConnect: false,
-        transports: ['websocket'],
+        // Allow Socket.IO to fall back to polling if WebSocket is blocked.
         reconnection: true,
         reconnectionAttempts: 5,
         reconnectionDelay: 1000,
